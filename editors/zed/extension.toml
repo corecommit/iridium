@@ -1,10 +1,10 @@
 id = "iridium"
 name = "Iridium"
-version = "0.4.0"
+version = "1.0.0"
 schema_version = 1
 authors = ["Iridium contributors"]
 description = "Iridium language support with syntax highlighting, snippets, and fuzzy autocomplete"
-repository = "https://github.com/corecommit/iridium"
+repository = "https://github.com/iridium/iridium"
 
 [grammars.lua]
 repository = "https://github.com/tree-sitter-grammars/tree-sitter-lua"
