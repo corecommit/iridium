@@ -33,14 +33,15 @@ with tarfile.open(fileobj=io.BytesIO(blob)) as tf:
         "pkgname = iridium",
         "arch = x86_64",
         "license = MIT",
-        "url = https://iridium.github.io",
+        "url = https://iridium-lang.github.io",
         "optdepend = gcc: link native executables produced by ir build",
     ):
         assert line in info.splitlines(), line
     assert "depend = gcc" not in info.splitlines(), "gcc must not be a hard dependency"
-    assert "https://iridium.github.io" in install, "install hook has no docs URL"
+    assert "https://iridium-lang.github.io" in install, "install hook has no docs URL"
     assert ".vscode/extensions" in install, "install hook missing VS Code auto-install"
-    assert ".local/share/zed/extensions/installed/iridium" in install, "install hook missing Zed auto-install"
+    assert "--install-extension" in install, "install hook does not install the .vsix via the editor CLI"
+    assert "extensions.json" in install, "install hook missing extensions.json fallback"
     for m in tf.getmembers():
         if m.name in (".PKGINFO", ".MTREE", ".INSTALL"):
             continue
@@ -53,6 +54,15 @@ test -x "$root/usr/bin/ir"
 test -f "$root/usr/share/licenses/iridium/LICENSE"
 test -f "$root/usr/share/doc/iridium/README.md"
 test -f "$root/usr/share/iridium/examples/hello.ir"
+test -f "$root/usr/share/iridium/editors/iridium.vsix"
+python3 - "$root/usr/share/iridium/editors/iridium.vsix" <<'PYEOF'
+import sys, zipfile
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+for n in ("extension.vsixmanifest", "[Content_Types].xml", "extension/package.json",
+          "extension/extension.js", "extension/syntaxes/iridium.tmLanguage.json"):
+    assert n in names, f"vsix missing {n}"
+print("vsix contents: OK")
+PYEOF
 test -f "$root/usr/share/iridium/editors/vscode/package.json"
 test -f "$root/usr/share/iridium/editors/vscode/extension.js"
 test -f "$root/usr/share/iridium/editors/vscode/syntaxes/iridium.tmLanguage.json"

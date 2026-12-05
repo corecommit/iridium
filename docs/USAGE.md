@@ -5,7 +5,7 @@ syntax. The `ir` driver runs programs in a checked tree-walking
 interpreter, executes them on the MIR tier, or compiles them to native
 executables with Cranelift.
 
-Project home and documentation: <https://iridium.github.io>
+Project home and documentation: <https://iridium-lang.github.io>
 
 ## Installing
 
@@ -29,7 +29,7 @@ The package installs `/usr/bin/ir`, the examples, the docs and the
 license. `gcc` is an **optional** dependency: `ir run`/`check`/`fmt`/`repl`
 work without it, and only `ir build` needs a system C linker. After
 installation the hook prints the documentation URL:
-<https://iridium.github.io>.
+<https://iridium-lang.github.io>.
 
 ### From source
 

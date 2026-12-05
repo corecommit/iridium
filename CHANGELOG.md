@@ -1,3 +1,25 @@
+## [Unreleased] — editor extension + packaging fixes
+
+### Fixed
+- **VS Code extension did nothing after `pacman -S iridium`** (listed, but no
+  highlighting/autocomplete). The hook copied a bare folder into
+  `~/.vscode/extensions`, which current VS Code does not load. The package now
+  ships `/usr/share/iridium/editors/iridium.vsix` and the hook installs it with
+  the editor's own CLI (`code`, `code-oss`, `codium`, `vscodium`, `cursor`),
+  falling back to a folder copy that is registered in `extensions.json`.
+- Completion provider no longer restricted to `file:` documents; added
+  `configurationDefaults` so the suggest dropdown opens while typing.
+- Removed the Zed drop-in copy (Zed ignores it); use `zed: install dev extension`.
+- Extension bumped to 0.5.0.
+
+### Changed
+- Website is now <https://iridium-lang.github.io> (package URL, install note,
+  extension homepage, docs).
+- CI publishes the pacman repo + Arch packages to the
+  `iridium-lang/iridium-lang.github.io` repo under `/arch`
+  (`Server = https://iridium-lang.github.io/arch/x86_64`). Requires the
+  `PAGES_DEPLOY_TOKEN` repository secret.
+
 ## [0.4.0] — Phase 8: tooling, NLL borrows, HOF execution
 
 ### Added
@@ -26,7 +48,7 @@
   `iridium-<version>-<pkgrel>-x86_64.pkg.tar.zst` (PKGBUILD and a
   makepkg-free builder). Release CI publishes it with the Linux and
   Windows archives; the install hook points users at
-  <https://iridium.github.io>. `gcc` is only an **optional** dependency
+  <https://iridium-lang.github.io>. `gcc` is only an **optional** dependency
   (needed solely by `ir build` for linking).
 
 ### Fixed

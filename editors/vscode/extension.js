@@ -532,7 +532,7 @@ function runDiagnostics(document, collection) {
 }
 
 function activate(context) {
-  const selector = { language: "iridium", scheme: "file" };
+  const selector = { language: "iridium" };
 
   context.subscriptions.push(
     vscode.languages.registerCompletionItemProvider(

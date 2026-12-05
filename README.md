@@ -56,7 +56,7 @@ sudo pacman -U iridium-<version>-<pkgrel>-x86_64.pkg.tar.zst
 ```
 
 The package installs `/usr/bin/ir`, the examples and the docs, and
-points users at <https://iridium.github.io> after installation. `gcc`
+points users at <https://iridium-lang.github.io> after installation. `gcc`
 is optional — only `ir build` needs a C linker. See `docs/USAGE.md`
 for all install options and the full command-line reference.
 

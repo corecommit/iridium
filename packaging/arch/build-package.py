@@ -41,7 +41,7 @@ ARCH_DIR = REPO / "packaging" / "arch"
 
 PKGNAME = "iridium"
 ARCH = "x86_64"
-URL = "https://iridium.github.io"
+URL = "https://iridium-lang.github.io"
 PKGDESC = (
     "Iridium: Lua-like syntax with Rust-like memory safety — "
     "interpreter and native compiler"
@@ -102,6 +102,10 @@ def stage(pkgroot: Path, binary: Path) -> list[str]:
     for ex in sorted((REPO / "examples").rglob("*.ir")):
         rel = ex.relative_to(REPO / "examples").as_posix()
         add(ex, f"usr/share/iridium/examples/{rel}", DOC_MODE)
+    # Real VS Code package, installed by the pacman hook via `code --install-extension`.
+    vsix = pkgroot.parent / "iridium.vsix"
+    run([sys.executable, ARCH_DIR / "make-vsix.py", vsix])
+    add(vsix, "usr/share/iridium/editors/iridium.vsix", DOC_MODE)
     for editor in ("vscode", "zed"):
         ed_root = REPO / "editors" / editor
         for f in sorted(ed_root.rglob("*")):

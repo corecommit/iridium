@@ -5,18 +5,19 @@
 #
 # The PKGBUILD copies the repository it lives in (two levels up), builds
 # the `ir` compiler with cargo, and stages the binary, examples, docs,
-# editor extensions (VS Code & Zed), and license. The install hook
-# auto-installs the editor extensions and prints the documentation URL.
+# editor extensions (VS Code .vsix + Zed), and license. The install hook
+# installs the VS Code extension through the editor CLI and prints the
+# documentation URL.
 
 pkgname=iridium
 pkgver=$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$startdir/../../Cargo.toml" | head -n1)
-pkgrel=2
+pkgrel=3
 pkgdesc="Iridium: Lua-like syntax with Rust-like memory safety — interpreter and native compiler"
 arch=('x86_64')
-url="https://iridium.github.io"
+url="https://iridium-lang.github.io"
 license=('MIT')
 optdepends=('gcc: link native executables produced by ir build')
-makedepends=('rust')
+makedepends=('rust' 'python')
 install=iridium.install
 source=()
 sha256sums=()
@@ -52,6 +53,9 @@ package() {
 
     install -dm755 "$pkgdir/usr/share/iridium/examples"
     cp -a examples/. "$pkgdir/usr/share/iridium/examples/"
+
+    python3 packaging/arch/make-vsix.py "$srcdir/iridium.vsix"
+    install -Dm644 "$srcdir/iridium.vsix" "$pkgdir/usr/share/iridium/editors/iridium.vsix"
 
     install -dm755 "$pkgdir/usr/share/iridium/editors/vscode"
     cp -a editors/vscode/. "$pkgdir/usr/share/iridium/editors/vscode/"

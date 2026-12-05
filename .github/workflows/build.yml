@@ -297,21 +297,34 @@ jobs:
             <p>Add this to <code>/etc/pacman.conf</code> (at the end):</p>
             <pre style="background:#f4f4f5;padding:1rem;border-radius:6px">[iridium]
           SigLevel = Optional TrustAll
-          Server = https://corecommit.github.io/iridium/x86_64</pre>
+          Server = https://iridium-lang.github.io/arch/x86_64</pre>
             <p>Then install, and update with the rest of the system:</p>
             <pre style="background:#f4f4f5;padding:1rem;border-radius:6px">sudo pacman -Sy iridium
           sudo pacman -Syu</pre>
-            <p><a href="https://github.com/corecommit/iridium">Source on GitHub</a></p>
+            <p><a href="https://iridium-lang.github.io">Iridium website</a> &middot;
+               <a href="https://github.com/corecommit/iridium">Source on GitHub</a></p>
           </body>
           </html>
           EOF
-          
-      - name: Deploy pacman repo to GitHub Pages
+
+      # Publishes the packages + pacman db to the iridium-lang.github.io site
+      # repo under /arch (so the website's own files at the root are untouched).
+      # Needs a repo secret PAGES_DEPLOY_TOKEN: a fine-grained PAT (or classic
+      # PAT with `repo` scope) with "Contents: read & write" on
+      # iridium-lang/iridium-lang.github.io. The default GITHUB_TOKEN cannot
+      # push to another repository.
+      - name: Upload Arch packages to iridium-lang.github.io
         uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          personal_token: ${{ secrets.PAGES_DEPLOY_TOKEN }}
+          external_repository: iridium-lang/iridium-lang.github.io
+          publish_branch: main
           publish_dir: ./arch-repo
+          destination_dir: arch
           keep_files: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          commit_message: "arch: iridium ${{ needs.version.outputs.version || github.ref_name }}"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
