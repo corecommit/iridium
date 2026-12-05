@@ -84,7 +84,7 @@ _install_editor_extensions() {
     ver=$(_iridium_ext_ver)
     ver=${ver:-0.5.0}
 
-    local user home_dir grp cli installed vscode_base
+    local user home_dir grp cli installed vscode_base zed_data
     while IFS= read -r user; do
         [ -n "$user" ] || continue
         home_dir=$(getent passwd "$user" | cut -d: -f6)
@@ -116,11 +116,19 @@ _install_editor_extensions() {
             done
         fi
 
-        # --- Zed: a folder dropped into extensions/installed is NOT loaded
-        # (Zed needs the grammar compiled and the extension indexed) and it
-        # only produced a broken "Iridium" entry. Remove it; use
-        # `zed: install dev extension` instead (see the note below).
-        rm -rf "$home_dir/.local/share/zed/extensions/installed/iridium" 2>/dev/null || true
+        # --- Zed: loads installed extensions straight from
+        # extensions/installed/<id>, but only highlights if the prebuilt
+        # grammar (grammars/lua.wasm) ships with it - Zed never compiles
+        # grammars for installed extensions.
+        if [ -f /usr/share/iridium/editors/zed/grammars/lua.wasm ]; then
+            for zed_data in "$home_dir/.local/share/zed" "$home_dir/.var/app/dev.zed.Zed/data/zed"; do
+                [ -d "$zed_data" ] || continue
+                rm -rf "$zed_data/extensions/installed/iridium" 2>/dev/null || true
+                mkdir -p "$zed_data/extensions/installed/iridium"
+                cp -a /usr/share/iridium/editors/zed/. "$zed_data/extensions/installed/iridium/"
+                chown -R "$user:$grp" "$zed_data/extensions/installed/iridium" 2>/dev/null || true
+            done
+        fi
     done < <(_target_users)
 }
 
@@ -137,6 +145,7 @@ _remove_editor_extensions() {
         rm -rf "$home_dir/.vscode/extensions"/iridium-lang.iridium-* 2>/dev/null || true
         rm -rf "$home_dir/.vscode-oss/extensions"/iridium-lang.iridium-* 2>/dev/null || true
         rm -rf "$home_dir/.local/share/zed/extensions/installed/iridium" 2>/dev/null || true
+        rm -rf "$home_dir/.var/app/dev.zed.Zed/data/zed/extensions/installed/iridium" 2>/dev/null || true
     done < <(_target_users)
 }
 
@@ -169,8 +178,9 @@ Iridium is installed.
       code --install-extension /usr/share/iridium/editors/iridium.vsix
 
   Zed:
-    open the command palette -> "zed: install dev extension" and pick
-      /usr/share/iridium/editors/zed
+    installed for your user automatically (only if Zed has been run once).
+    Restart Zed and open a .ir file. If not, add it by hand:
+    "zed: install dev extension" -> /usr/share/iridium/editors/zed
 
 `ir run` works out of the box. Native builds (`ir build`) additionally
 need a C linker: install gcc if you plan to use them.

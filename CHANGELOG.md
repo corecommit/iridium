@@ -9,7 +9,10 @@
   falling back to a folder copy that is registered in `extensions.json`.
 - Completion provider no longer restricted to `file:` documents; added
   `configurationDefaults` so the suggest dropdown opens while typing.
-- Removed the Zed drop-in copy (Zed ignores it); use `zed: install dev extension`.
+- **Zed showed the extension but never highlighted**: Zed only loads a prebuilt
+  `grammars/<name>.wasm` for installed extensions. CI now builds `lua.wasm`
+  (`scripts/build-zed-grammar.sh`) into the package, and the hook installs the
+  Zed extension (native + Flatpak) only when it is present.
 - Extension bumped to 0.5.0.
 
 ### Changed

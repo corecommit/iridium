@@ -67,6 +67,7 @@ test -f "$root/usr/share/iridium/editors/vscode/package.json"
 test -f "$root/usr/share/iridium/editors/vscode/extension.js"
 test -f "$root/usr/share/iridium/editors/vscode/syntaxes/iridium.tmLanguage.json"
 test -f "$root/usr/share/iridium/editors/zed/extension.toml"
+test -s "$root/usr/share/iridium/editors/zed/grammars/lua.wasm" || { echo "Zed grammar lua.wasm missing - run scripts/build-zed-grammar.sh first"; exit 1; }
 test -f "$root/usr/share/iridium/editors/zed/languages/iridium/config.toml"
 test -f "$root/usr/share/iridium/editors/zed/languages/iridium/highlights.scm"
 test -f "$root/usr/share/iridium/editors/zed/snippets/iridium.json"
